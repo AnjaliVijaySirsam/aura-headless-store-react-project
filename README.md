@@ -1,41 +1,72 @@
 # Aura Headless Store & Visual Page Builder
 
-A dual-mode headless e-commerce platform built with **React 19**, **strict TypeScript**, **Tailwind CSS v4**, **React Router v7**, and **Vitest**. Designed around a strongly typed JSON schema similar to Shopify Online Store 2.0.
+A production-ready, headless e-commerce storefront and Shopify-inspired visual page builder built with **React 19**, **TypeScript (strict mode)**, **Vite**, **Tailwind CSS v4**, and **React Router DOM v7**.
 
-## Key Features
+> **Live Demo:** _Add your Vercel URL here after deployment (e.g., `https://aura-headless-store.vercel.app`)_  
+> **Repository:** [github.com/AnjaliVijaySirsam/aura-headless-store-react-project](https://github.com/AnjaliVijaySirsam/aura-headless-store-react-project)
 
-### 1. Customer Storefront (`/store`, `/collections`, `/product/:productId`, `/cart`, `/checkout`)
-- **Schema-Driven Rendering:** Dynamically renders sections from `localStorage` (`aura_published_schema_v3`) with an isolated `ErrorBoundary` per section.
-- **512-SKU Hardware Catalog:** Deterministic studio audio hardware catalog in **INR (₹)** with category-matched imagery.
-- **Instant Deferred Search & URL-Synced Filters:** Powered by `useDeferredValue`, `useMemo`, and `useSearchParams` (`?q=...&category=...&sort=...&inStock=true`).
-- **Live REST API Catalog (`/live-api`):** Real `fetch()` integration with `https://dummyjson.com/products`, `AbortController` cleanup, loading skeletons, error handling, and seamless handoff to `/product/:productId`.
-- **Optimistic Cart Drawer & Cart Page:** Built with `useOptimistic` + `useTransition` and a simulated `450ms` async stock verification that automatically rolls back quantities `> 5` per SKU with an inline error alert.
-- **3-Step INR Checkout (`/checkout`):** Address validation, UPI/Card/NetBanking selection, 18% GST calculation, free shipping progress over ₹4,999, and printable `AURA-XXXXXX` invoice receipts.
+---
 
-### 2. Merchant Visual Page Builder (`/builder`)
-- **Protected Route:** Redirects unauthenticated users to `/auth?redirect=/builder` and returns them after login.
-- **3-Pane Split Editor (Desktop) / 3-Tab Editor (Mobile):** Page Outline, interactive live Canvas (`Desktop` & `390px` Mobile preview), and dynamic Section Inspector.
-- **Per-Section Responsive Controls:** Dedicated **Desktop | Mobile** inspector tabs (`paddingY`, `textAlign`, `hideOnMobile`, `stackVertical`, `columns`, `fontSize`).
-- **Undo/Redo State Machine:** `useReducer` history stack (`past`, `present`, `future`) with `Ctrl+Z` / `Ctrl+Shift+Z` keyboard shortcuts.
-- **Section Actions:** Add from 9 modular section types, reorder (`↑` / `↓`), toggle visibility, **Duplicate**, and Delete.
-- **JSON Schema Modal:** Inspect and 1-click copy the live formatted `StorefrontSchema`.
+## Key Highlights
 
-### 3. Authentication & Resilience
-- **Email Login / Signup + OAuth Demo (`/auth`):** Session persistence in `localStorage` with simulated Google & GitHub OAuth 2.0 flows.
-- **Code Splitting & Fault Isolation:** `React.lazy` + `Suspense` route-level chunks, shimmer skeletons, class-based `ErrorBoundary`, and a dedicated `404` Not Found page.
+- **Dual-Mode Architecture:** Seamlessly switch between the **Customer Storefront** (`/store`, `/collections`, `/product/:id`, `/cart`, `/checkout`) and the **Visual Page Builder** (`/builder`) driven by a single typed JSON schema persisted to `localStorage`.
+- **Shopify-Style Multi-Template Manager:** Create, rename, duplicate, switch, and delete up to **10 independent templates per page type** (`Home`, `Collection`, and `Product`), each with its own isolated section layout, typography, colors, spacing, and mobile overrides.
+- **5-Tab Section Inspector:** Customize every section with granular controls for **Content**, **Typography** (font family, size, text transform/case, alignment), **Color & Spacing**, **Mobile (390px) Overrides**, and **Global Theme Settings**.
+- **Live REST API Catalog Integration:** Dynamically fetches products from the DummyJSON REST API (`ProductsContext`), automatically categorizes items into live collections with counts and thumbnails, converts pricing to **INR (₹)**, and falls back gracefully if the network is unavailable.
+- **Optimistic UI & Resilient State:** Implements `useReducer` undo/redo history in the builder, `useOptimistic` cart updates with automatic rollback, `useDeferredValue` instant search, and protected routes with a Google OAuth demo login flow.
+- **Automated Testing:** Includes **Vitest** unit tests for builder state/template invariants and a **Playwright E2E test suite** (6 passing tests in Chromium) covering storefront filtering, template switching, cart rollback, authentication, mobile preview, and checkout.
 
-## Getting Started
+---
 
-```bash
-npm install
-npm run dev
-```
+## Tech Stack
 
-### Scripts
-- `npm run dev` — Start Vite development server
-- `npm run build` — Run strict TypeScript check (`tsc -b`) and build for production
-- `npm test` — Run Vitest unit test suite
-- `npm run preview` — Preview the production build locally
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React 19, TypeScript (Strict), Vite 6 |
+| **Styling** | Tailwind CSS v4, Lucide React |
+| **Routing** | React Router DOM v7 (with Vercel SPA rewrites) |
+| **State & Data** | React Context, `useReducer` (Undo/Redo), `useOptimistic`, `useDeferredValue`, REST API (DummyJSON) |
+| **Testing** | Vitest, Testing Library (jsdom), Playwright (Chromium E2E) |
+| **Deployment** | GitHub, Vercel |
 
-## Deployment
-Includes `vercel.json` SPA rewrites so direct refreshes on `/builder`, `/collections`, `/live-api`, or `/checkout` resolve properly in production.
+---
+
+## Core Features
+
+### 1. Customer Storefront
+- **Home (`/store`):** Renders the active published Home template with Hero banner, Trust Bar, Bestseller Carousel, Image with Text, Lifestyle Lookbook Carousel, Product Grid, Customer Reviews, and Newsletter Banner.
+- **Collections (`/collections`):** Live API-derived collection cards with product counts, instant URL-synced search/filtering/sorting, and a template switcher (**Grid | List | Editorial**).
+- **Product Detail (`/product/:id`):** Dedicated product view with specifications, INR pricing, stock status, and optimistic add-to-cart controls.
+- **Cart & Checkout (`/cart`, `/checkout`):** Quantity management with rollback guardrails and a 3-step checkout flow with GST invoice receipt summary.
+
+### 2. Visual Page Builder (`/builder`)
+- **Protected Route:** Redirects unauthenticated users to `/auth` (includes demo Google OAuth sign-in).
+- **Page Type & Template Bar:** Switch between `Home`, `Collection`, and `Product` pages and manage up to `10` templates per type.
+- **Section Management:** Add, reorder (up/down), duplicate, toggle visibility, and remove sections with full **Ctrl+Z / Ctrl+Shift+Z** undo/redo support.
+- **Live Desktop & 390px Mobile Preview:** Dedicated mobile preview mode that enforces mobile column counts, vertical stacking, padding, and alignment independently of the host browser width.
+- **JSON Schema Inspector:** View the live underlying `StorefrontSchema` JSON at any time.
+
+---
+
+## Project Structure
+
+```text
+aura-headless-store/
+├── src/
+│   ├── __tests__/              # Vitest unit tests (builderReducer.test.ts)
+│   ├── components/
+│   │   ├── builder/            # SectionInspector, JsonSchemaModal
+│   │   ├── common/             # SiteHeader, SiteFooter, ProtectedRoute, ErrorBoundary
+│   │   ├── sections/           # SectionRenderer (shared by Storefront & Builder)
+│   │   └── storefront/         # ProductCatalog, ProductCard, BestsellerCarousel, CartDrawer
+│   ├── context/                # AuthContext, BuilderContext, CartContext, ProductsContext
+│   ├── data/                   # Fallback mock product generator & INR formatter
+│   ├── pages/                  # Storefront, Collections, ProductDetail, Cart, Checkout, Auth, Builder, NotFound
+│   ├── types/                  # Strict TypeScript interfaces for Store & Schema
+│   ├── App.tsx
+│   └── main.tsx
+├── tests/e2e/                  # Playwright E2E test suite (aura.spec.ts)
+├── playwright.config.ts
+├── vercel.json
+├── vite.config.ts
+└── package.json
